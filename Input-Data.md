@@ -5,7 +5,7 @@ The new input data consists of one file:
 
 Example input data has been provided in the [*src/data*](../../blob/main/protect_baltic/src/data) folder.
 
-For the previous version of the input data, see [Input-Data-(Legacy)](Input-Data-(Legacy).md).
+For the previous version of the input data, see [Input Data (Legacy)](wiki/Input-Data-(Legacy).md).
 
 Please note that most column names are case sensitive.
 
