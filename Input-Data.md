@@ -1,136 +1,113 @@
 ## Intro
 
-The input data consists of three files:
-- generalInput.xlsx
-- measureEffectInput.xlsx
-- pressureStateInput.xlsx
+The new input data consists of one file:
+- exampleInputData.xlsx
 
-Example data has been provided in the [*src/data*](../../blob/main/protect_baltic/src/data) folder.
+Example input data has been provided in the [*src/data*](../../blob/main/protect_baltic/src/data) folder.
+
+For the previous version of the input data, see [Input Data (Legacy)](Input-Data-(Legacy).md).
 
 Please note that most column names are case sensitive.
 
-## General Input
+## Probability Distributions
 
-```generalInput.xlsx``` contains descriptions of the model domain:
+When the input data contains probability distributions, they will follow this format:
 
-#### ID sheets
+- The distribution is represented as a string
+- The string is enclosed by square brackets [ ]
+- Each entry in the distribution is the probability for a random pick to be within that discrete interval within the range [0, 1], where the distance is determined by the total number of entries in the distribution, such that the first and last entries represent 0 % and 100 % and each step in between is 100 / (N - 1).
 
-![image](images/input_id_sheets.png)
+## Data Structure
 
-#### ```sheet:Measure ID```
-![image](images/input_id_sheets_measure.png)
+#### ```sheet:measure```
+![image](images/input_id_sheets_measure_new.png)
 - Unique identifiers for measures
 
-#### ```sheet:Activity ID```
-![image](images/input_id_sheets_activity.png)
+#### ```sheet:activity```
+![image](images/input_id_sheets_activity_new.png)
 - Unique identifiers for activities
 
-#### ```sheet:Pressure ID```
-![image](images/input_id_sheets_pressure.png)
+#### ```sheet:pressure```
+![image](images/input_id_sheets_pressure_new.png)
 - Unique identifiers for pressures
 
-#### ```sheet:State ID```
-![image](images/input_id_sheets_state.png)
+#### ```sheet:state```
+![image](images/input_id_sheets_state_new.png)
 - Unique identifiers for states
 
-#### ```sheet:Area ID```
-![image](images/input_id_sheets_area.png)
+#### ```sheet:area```
+![image](images/input_id_sheets_area_new.png)
 - Unique identifiers for areas
 
-#### ```sheet:Case ID```
-![image](images/input_id_sheets_case.png)
-- Unique identifiers for cases
-
-#### ```sheet:ActMeas```
-![image](images/input_actmeas.png)
-- Implemented measure cases, all rows are independent, multiple IDs can be joined by a semi-colon.
-    - ```column:ID```: Unique case id, linked to ```sheet:Case ID```
-    - ```column:measure```: Measure type ID, linked to ```sheet:Measure ID```
-    - ```column:activity```: Relevant Activities, linked to ```sheet:Activity ID```, the value 0 (zero) means all relevant activities affected by the measure
-    - ```column:pressure```: Relevant Pressures, linked to ```sheet:Pressure ID```, the value 0 (zero) means all relevant pressures affected by the measure
-    - ```column:state```: Relevant States, linked to ```sheet:State ID```, the value 0 (zero) means all relevant states affected by the measure
+#### ```sheet:cases```
+![image](images/input_cases_new.png)
+- Implemented measure cases, all rows are independent
+    - ```column:ID```: Unique case id
+    - ```column:measure```: Measure type ID, linked to ```sheet:measure```
+    - ```column:activity```: Relevant Activities, linked to ```sheet:activity```, the value 0 (zero) means all relevant activities affected by the measure
+    - ```column:pressure```: Relevant Pressures, linked to ```sheet:pressure```, the value 0 (zero) means all relevant pressures affected by the measure
+    - ```column:state```: Relevant States, linked to ```sheet:state```, the value 0 (zero) means all relevant states affected by the measure
     - ```column:coverage```: Multiplier (fraction), represents how much of the area is covered by the measure
     - ```column:implementation```: Multiplier (fraction), represents how much of the measure is implemented
     - ```column:area_id```: Area ID, linked to ```sheet:Area ID```
 
-#### ```sheet:ActPres```
-![image](images/input_actpres.png)
+#### ```sheet:measure_effects```
+![image](images/input_measure_effects_new.png)
 - Activity-Pressure links, how much the individual activities contribute to the pressures
-    - ```column:Activity```: Activity ID, linked to ```sheet:Activity ID```
-    - ```column:Pressure```: Pressure ID, linked to ```sheet:Pressure ID```
-    - ```column:area_id```: Area ID, linked to ```sheet:Area ID```, multiple IDs can be joined by a semi-colon
-    - ```column:Ml#```: Most likely contribution (%)
-    - ```column:Min#```: Lowest potential contribution (%)
-    - ```column:Max#```: Highest potential contribution (%)
+    - ```column:Activity```: Activity ID, linked to ```sheet:activity```
+    - ```column:Pressure```: Pressure ID, linked to ```sheet:pressure```
+    - ```column:area_id```: Area ID, linked to ```sheet:area```
+    - ```column:contribution```: Measure reduction effect, probability distribution, see [Probability Distributions](#probability-distributions)
 
-#### ```sheet:DEV_scenarios```
-![image](images/input_dev_scenarios.png)
-- Activity development scenarios
-    - ```column:Activity```: Activity ID, linked to ```sheet:Activity ID```
-    - ```column:BAU```: Business As Usual, how much the activity will change without extra action (fraction)
+#### ```sheet:activity_contributions```
+![image](images/input_activity_contributions_new.png)
+- Measure reduction effects on activity-pressure pairs
+    - ```column:measure```: Activity ID, linked to ```sheet:measure```
+    - ```column:activity```: Activity ID, linked to ```sheet:activity```
+    - ```column:pressure```: Pressure ID, linked to ```sheet:pressure```
+    - ```column:state```: Pressure ID, linked to ```sheet:state```
+    - ```column:probability```: Activity contribution, probability distribution, see [Probability Distributions](#probability-distributions)
+
+#### ```sheet:pressure_contributions```
+![image](images/input_pressure_contributions_new.png)
+- Pressure-State links, how much the individual pressures contribute to the states
+    - ```column:State```: State ID, linked to ```sheet:state```
+    - ```column:pressure```: Pressure ID, linked to ```sheet:pressure```
+    - ```column:area_id```: Area ID, linked to ```sheet:area```
+    - ```column:contribution```: Pressure contribution, probability distribution, see [Probability Distributions](#probability-distributions)
+
+#### ```sheet:thresholds```
+![image](images/input_thresholds_new.png)
+- Environmental target thresholds, how much the individual states need to be reduced to reach the set targets
+    - ```column:State```: State ID, linked to ```sheet:state```
+    - ```column:area_id```: Area ID, linked to ```sheet:area```
+    - ```column:PR/10/25/50```: Probability distributions for GES (PR) and 10/25/50 % reduction thresholds, see [Probability Distributions](#probability-distributions)
+
+#### ```sheet:overlaps```
+![image](images/input_overlaps_new.png)
+- Interaction between separate measures, how joint implementation affects measure efficiency
+    - ```column:Overlap```: Overlap ID
+    - ```column:Pressure```: Pressure ID, linked to ```sheet:pressure```
+    - ```column:Activity```: Activity ID, linked to ```sheet:activity```
+    - ```column:Overlapping```: Overlapping measure ID, linked to ```sheet:measure```
+    - ```column:Overlapped```: Overlapped measure ID, linked to ```sheet:measure```
+    - ```column:Multiplier```: Multiplier (fraction), how much of the ```column:Overlapped``` measure's effect will be observed if ```column:Overlapping``` is also implemented
+
+#### ```sheet:development_scenarios```
+![image](images/input_development_scenarios_new.png)
+- Activity development scenarios, how much each activity is expected to change during various scenarios, each value is a multiplier
+    - ```column:Activity```: Activity ID, linked to ```sheet:activity```
+    - ```column:BAU```: Business As Usual, activity change without extra action (fraction)
     - ```column:ChangeMin```: Lowest potential change (fraction)
     - ```column:ChangeML```: Most likely change (fraction)
     - ```column:ChangeMax```: Highest potential change (fraction)
 
-#### ```sheet:Overlaps```
-![image](images/input_overlaps.png)
-- Interaction between separate measures, how joint implementation affects measure efficiency
-    - ```column:Overlap```: Overlap ID
-    - ```column:Pressure```: Pressure ID, linked to ```sheet:Pressure ID```
-    - ```column:Activity```: Activity ID, linked to ```sheet:Activity ID```
-    - ```column:Overlapping```: Overlapping measure ID, linked to ```sheet:Measure ID```
-    - ```column:Overlapped```: Overlapped measure ID, linked to ```sheet:Measure ID```
-    - ```column:Multiplier```: Multiplier (fraction), how much of the ```column:Overlapped``` measure's effect will be observed if ```column:Overlapping``` is also implemented
-
-#### ```sheet:SubPres```
-![image](images/input_subpres.png)
+#### ```sheet:subpressures```
+![image](images/input_subpressures_new.png)
 - Links between separate pressures, where *subpressures* make up part of *state pressures*
-    - ```column:Reduced pressure```: Subpressure ID, linked to ```sheet:Pressure ID```
-    - ```column:State pressure```: State pressure ID, linked to ```sheet:Pressure ID```
+    - ```column:Reduced pressure```: Subpressure ID, linked to ```sheet:pressure```
+    - ```column:State pressure```: State pressure ID, linked to ```sheet:pressure```
     - ```column:Equivalence```: Equivalence between ```column:Reduced pressure``` and ```column:State pressure```, i.e. how much of the *state pressure* is made up of the *subpressure*, where values between 0 and 1 are treated as fractions, and other values as either no quantified equivalence or no reduction from pressures
-    - ```column:State```: State ID, linked to ```sheet:State ID```
+    - ```column:State```: State ID, linked to ```sheet:state```
+    - ```column:Multiplier```: Multiplier (fraction), how much of the reduction in ```column:Reduced pressure``` should be applied to ```column:State pressure```, determined from ```column:Equivalence```
 
-## Measure efficiencies
-
-```measureEffectInput.xslx``` contains survey data on the effects of measures on activity-pressure pairs as surved by expert panels:
-
-#### ```sheet:MTEQ```
-![image](images/input_mteq.png)
-- General information on the survey questions, each row corresponds to a unique activity-pressure pair, the value 0 (zero) for the Activity, Pressure and State columns is used to denote no value, used for *direct to pressure* / *direct to state* measures
-    - ```column:Survey ID```: Survey ID, each unique id corresponds to a specific sheet in ```measureEffectInput.xslx```
-    - ```column:Activity```: Activity ID, linked to ```generalInput.xlsx:Activity ID```
-    - ```column:Pressure```: Pressure ID, linked to ```generalInput.xlsx:Pressure ID```
-    - ```column:State```: State ID, linked to ```generalInput.xlsx:State ID```
-    - ```column:AMT```: Amount of measures linked to the activity-pressure pair in the corresponding survey sheet
-    - ```column:Exp#```: Expert columns, details the number of experts that gave each answer, used for weighting
-
-#### ```sheet:Surveys```
-![image](images/input_measeff_survey.png)
-- Survey sheets detailing the effects of the measures on the activity-pressure pairs in ```sheet:MTEQ```
-    - ```column:expert ID```: Expert ID, linked to the corresponding expert columns in ```sheet:MTEQ```
-    - ```column:#```: Measure IDs as columns, linked to ```generalInput.xlsx:Measure ID```, each measure takes two columns
-        - the first column describes the most likely reduction (%) of the measure on the activity-pressure pair
-        - the second column describes the potential uncertainty range (%) regarding the reduction
-    - ```column:ME```: The actual effect of the most effective measure for the current activity-pressure pair
-
-## Pressure contributions and GES thresholds
-
-```pressureStateInput.xlsx``` contains survey data on pressure contributions to states and total pressure load reduction targets:
-
-#### ```sheet:PSQ```
-![image](images/input_psq.png)
-- General information on the survey questions, each row corresponds to a unique state-area pair
-    - ```column:State```: State ID, linked to ```generalInput.xlsx:State ID```
-    - ```column:area_id```: Area ID, linked to ```generalInput.xlsx:Area ID```, multiple IDs can be joined by a semi-colon
-    - ```column:GES known```: Is the GES threshold known, 0 for no, 1 for yes
-    - ```column:Exp#```: Expert columns, details the number of experts that gave each answer, used for weighting
-
-#### ```sheet:Surveys```
-![image](images/input_pressstate_survey.png)
-- Survey sheets detailing the contributions of individual pressures to states and the total pressure load reduction targets for the state, the targets are for PR (=GES), 10 %, 25 % and 50 % improvement in state
-    - ```column:Expert```: Expert ID, linked to the corresponding expert columns in ```sheet:PSQ```, each expert's answers comprise a block of rows corresponding to the state-area pair rows in ```sheet:PSQ```
-    - ```column:P#```: Pressure IDs, linked to ```generalInput.xlsx:Pressure ID```
-    - ```column:S#```: Significance of corresponding ```column:P#```, used when weighing contributions of each pressure
-    - ```column:MIN#```: Lowest potential threshold value (%)
-    - ```column:MAX#```: Highest potential threshold value (%)
-    - ```column:ML#```: Most likely threshold value (%)
