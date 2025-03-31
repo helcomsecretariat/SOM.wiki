@@ -5,7 +5,7 @@ The new input data consists of one file:
 
 Example input data has been provided in the [*src/data*](../../blob/main/protect_baltic/src/data) folder.
 
-For the previous version of the input data, see [Input Data (Legacy)](Input-Data-(Legacy).md).
+For the previous version of the input data, see [Input Data (Legacy)](Input-Data-(Legacy)).
 
 Please note that most column names are case sensitive.
 
@@ -15,6 +15,7 @@ When the input data contains probability distributions, they will follow this fo
 
 - The distribution is represented as a string
 - The string is enclosed by square brackets [ ]
+- Entries are space-separated
 - Each entry in the distribution is the probability for a random pick to be within that discrete interval within the range [0, 1], where the distance is determined by the total number of entries in the distribution, such that the first and last entries represent 0 % and 100 % and each step in between is 100 / (N - 1).
 
 ## Data Structure
